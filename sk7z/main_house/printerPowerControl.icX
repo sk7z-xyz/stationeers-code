@@ -1,0 +1,96 @@
+use ic10
+use loop
+const stop_count = 300
+var ElectronicsPrinter_offCount = stop_count
+var HydraulicPipeBender_offCount = stop_count
+var Autolathe_offCount = stop_count
+var ToolManufactory_offCount = stop_count
+
+var temp_offcount = 0
+var temp_on = 0
+var temp_active = 0
+var temp_result_stacker_on = 0
+var temp_result_power_off = 0
+
+main:
+
+    #lbn temp_on 1307165496 HASH("Electronics Printer_A") On Sum
+    #lbn temp_active 1307165496 HASH("Electronics Printer_A") Activate Sum    
+    temp_offcount = ElectronicsPrinter_offCount
+    check_and_shutdown()
+    ElectronicsPrinter_offCount = temp_offcount    
+    if temp_result_stacker_on == 1 
+        #sbn 1585641623 HASH("Electronics Printer_A_Stacker") On 1
+    end
+    if temp_result_power_off == 1
+        #sbn 1307165496 HASH("Electronics Printer_A") On 0
+        #sbn 1585641623 HASH("Electronics Printer_A_Stacker") On 0
+    end    
+
+    #lbn temp_on -1888248335 HASH("Hydraulic Pipe Bender_A") On Sum
+    #lbn temp_active -1888248335 HASH("Hydraulic Pipe Bender_A") Activate Sum    
+    temp_offcount = HydraulicPipeBender_offCount
+    check_and_shutdown()
+    HydraulicPipeBender_offCount = temp_offcount    
+    if temp_result_stacker_on == 1 
+        #sbn 1585641623 HASH("Hydraulic Pipe Bender_A_Stacker") On 1
+    end
+    if temp_result_power_off == 1
+        #sbn -1888248335 HASH("Hydraulic Pipe Bender_A") On 0
+        #sbn 1585641623 HASH("Hydraulic Pipe Bender_A_Stacker") On 0
+    end
+    
+
+
+    #lbn temp_on 336213101 HASH("Autolathe_A") On Sum
+    #lbn temp_active 336213101 HASH("Autolathe_A") Activate Sum    
+    temp_offcount = Autolathe_offCount
+    check_and_shutdown()
+    Autolathe_offCount = temp_offcount    
+    if temp_result_stacker_on == 1 
+        #sbn 1585641623 HASH("Autolathe_A_Stacker") On 1
+    end
+    if temp_result_power_off == 1
+        #sbn 336213101 HASH("Autolathe_A") On 0
+        #sbn 1585641623 HASH("Autolathe_A_Stacker") On 0
+        
+    end
+
+        #lbn temp_on -465741100 HASH("Tool Manufactory_A") On Sum
+    #lbn temp_active -465741100 HASH("Tool Manufactory_A") Activate Sum    
+    temp_offcount = ToolManufactory_offCount
+    check_and_shutdown()
+    ToolManufactory_offCount = temp_offcount    
+    if temp_result_stacker_on == 1 
+        #sbn 1585641623 HASH("Tool Manufactory_A_Stacker") On 1
+    end
+    if temp_result_power_off == 1
+        #sbn -465741100 HASH("Tool Manufactory_A") On 0
+        #sbn 1585641623 HASH("Tool Manufactory_A_Stacker") On 0
+        
+    end
+    sleep 1
+
+j main
+ 
+
+function check_and_shutdown
+    temp_result_stacker_on = 0
+    temp_result_power_off = 0
+   if temp_on == 1
+        temp_result_stacker_on = 1
+        
+        if temp_active == 1
+            temp_offcount = stop_count
+        else
+            temp_offcount = temp_offcount - 1
+            if temp_offcount == 0 
+                temp_result_power_off = 1
+                temp_offcount = stop_count
+            end
+        end
+    else 
+        temp_result_power_off = 1
+        temp_offcount = stop_count
+    end
+end

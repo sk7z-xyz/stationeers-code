@@ -1,0 +1,105 @@
+
+var count = 0
+const MAX = 30
+var current = 2
+var state = 0
+var idle = 0
+var save_seed = 1
+var target = 0
+main:
+	if state == 0
+		d(85133079,"LArRE_Dock_Hydroponics").Setting = current
+		state = 1
+		j exit
+	if state == 1
+	   	idle = d(85133079,"LArRE_Dock_Hydroponics").Idle(Maximum)
+
+	   	if idle == 1
+	   		state = 2
+			db.Setting = state
+		end	
+	end
+	if state == 2
+		var occupied = d(85133079,"LArRE_Dock_Hydroponics",255).Occupied(Maximum)
+		#空であれば補充する
+		if occupied == 0
+			state = 30
+			j exit
+		end
+		var mature = d(85133079,"LArRE_Dock_Hydroponics",255).Mature(Maximum)	
+		if mature == 1
+			#成長完了している場合
+			state = 3
+		else
+			#成長前の場合は次にスキップ
+			state = 0
+			current = current + 1
+		end
+	end
+	if state == 3 
+		#採取する
+		d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+		state = 4
+	end
+	if state == 4
+		var hash = d(85133079,"LArRE_Dock_Hydroponics",0).PrefabHash(Maximum)
+		if save_seed == 0
+			state = 10
+		else
+			state = 20
+		end
+	end
+	if state == 10
+		d(85133079,"LArRE_Dock_Hydroponics").Setting = -2
+		state = 11
+	end
+	if state == 11
+		idle = d(85133079,"LArRE_Dock_Hydroponics").Idle(Maximum)
+		if idle == 1
+			d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+			save_seed = 1
+			state = 0
+		end
+	end
+
+	if state == 20
+		d(85133079,"LArRE_Dock_Hydroponics").Setting = -3
+		state = 21
+	end
+	if state == 21
+		idle = d(85133079,"LArRE_Dock_Hydroponics").Idle(Maximum)
+		if idle == 1
+			d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+			state = 0
+		end
+	end
+
+	if state == 30
+		d(85133079,"LArRE_Dock_Hydroponics").Setting = -1
+		state = 31
+	end
+	if state == 31
+		idle = d(85133079,"LArRE_Dock_Hydroponics").Idle(Maximum)
+		if idle == 1
+			d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+			d(85133079,"LArRE_Dock_Hydroponics").Setting = current
+			state = 32
+		end
+	end
+	if state == 32
+		idle = d(85133079,"LArRE_Dock_Hydroponics").Idle(Maximum)
+		if idle == 1
+			d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+			current = current + 1
+			if current > MAX
+				current = 1
+			end
+		end
+	end
+	j main
+	
+exit:
+	yield
+j main
+
+

@@ -1,0 +1,35 @@
+use loop
+
+alias door d0
+
+var player_ditect
+
+main:
+    player_ditect = d(-1713470563,"0").Activate(Maximum)
+    if player_ditect >= 1
+        d(-827912235,"Elevator_Level").ElevatorLevel = 0
+    end
+
+    player_ditect = d(-1713470563,"4").Activate(Maximum)
+    if player_ditect >= 1
+        d(-827912235,"Elevator_Level").ElevatorLevel = 4    
+    end
+    player_ditect = d(-1713470563,"8").Activate(Maximum)
+    if player_ditect >= 1
+        d(-827912235,"Elevator_Level").ElevatorLevel = 8
+    end
+    db.Setting = player_ditect    
+    player_ditect = d(-1713470563,"10").Activate(Maximum)
+    if player_ditect >= 1
+        d(-827912235,"Elevator_Level").ElevatorLevel = 10
+    end
+    player_ditect = d(-1713470563,"12").Activate(Maximum)
+    if player_ditect >= 1
+        d(-827912235,"Elevator_Level").ElevatorLevel = 12
+    end
+    yield
+j main
+
+
+
+

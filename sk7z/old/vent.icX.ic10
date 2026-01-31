@@ -1,0 +1,28 @@
+move r0 0
+move r1 0
+move r2 0
+move r3 0
+move r4 0
+move r5 0
+main:
+l r0 d0 On
+l r1 d0 Mode
+l r2 d0 Open
+s d1 On r0
+s d1 Mode r1
+s d1 Open r2
+s d2 On r0
+s d2 Mode r1
+s d2 Open r2
+l r3 d3 On
+l r4 d3 Mode
+l r5 d3 Open
+s d4 On r3
+s d4 Mode r4
+s d4 Open r5
+s d5 On r3
+s d5 Mode r4
+s d5 Open r5
+yield
+j main
+j 0

@@ -1,0 +1,46 @@
+alias temperature_control r0
+alias old_target_temperature r1
+alias motion_sensor_active_count r2
+alias count r3
+alias old_pressure r4
+alias pressure r5
+alias temperature r6
+alias rateO2 r7
+alias rateN r8
+move temperature_control 0
+move old_target_temperature 0
+move motion_sensor_active_count 0
+move count 0
+move old_pressure 100
+main:
+lbn pressure -1252983604 HASH("Room_Gas_Sensor") Pressure Maximum
+lbn temperature -1252983604 HASH("Room_Gas_Sensor") Temperature Maximum
+lbn rateO2 -1252983604 HASH("Room_Gas_Sensor") RatioOxygen Maximum
+lbn rateN -1252983604 HASH("Room_Gas_Sensor") RatioNitrogen Maximum
+s db Setting pressure
+sub temperature temperature 273.15
+slt r15 pressure 67
+beqz r15 if0else
+sbn -828056979 HASH("Pressure_Speaker") On 1
+sbn -828056979 HASH("Pressure_Speaker") Mode 40
+sge r14 old_pressure 65
+slt r13 pressure 65
+and r12 r14 r13
+beqz r12 if1exit
+sbn -793837322 HASH("AirLockDoor") Open 0
+if1exit:
+j if0exit
+if0else:
+sbn -828056979 HASH("Pressure_Speaker") On 0
+sbn -828056979 HASH("Pressure_Speaker") Mode 9
+sle r14 old_pressure 67
+sgt r13 pressure 67
+and r12 r14 r13
+beqz r12 if2exit
+sbn -793837322 HASH("AirLockDoor") Open 1
+if2exit:
+if0exit:
+move old_pressure pressure
+sleep 1
+j main
+j 0

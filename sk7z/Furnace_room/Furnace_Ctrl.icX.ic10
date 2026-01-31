@@ -1,0 +1,80 @@
+alias old_auto_control r0
+alias old_temp r1
+alias temp_down_count r2
+alias target r3
+alias pressure r4
+alias temperature r5
+alias auto_control r6
+move old_auto_control 0
+move old_temp 0
+move temp_down_count 10
+move target 0
+main:
+sbn -828056979 HASH("Furnace_Spaker") Volume 100
+lbn pressure 545937711 HASH("Advanced_Furnace") Pressure Maximum
+lbn temperature 545937711 HASH("Advanced_Furnace") Temperature Maximum
+sub temperature temperature 273.15
+lbn auto_control 321604921 HASH("Auto_Control") Setting Maximum
+lbn target 545937711 HASH("Advanced_Furnace") Reagents Maximum
+sgtz r15 target
+beqz r15 if0else
+seq r14 auto_control 1
+beqz r14 if1else
+sbn -1535893860 HASH("auto_control_light") On 1
+lbn target -851746783 HASH("target_temp") Setting Maximum
+slt r13 temperature target
+beqz r13 if2else
+lbn target -851746783 HASH("target_pa") Setting Maximum
+div target target 1000
+slt r12 pressure target
+beqz r12 if3else
+sbn 545937711 HASH("Advanced_Furnace") Activate 1
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 10
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 0
+move temp_down_count 0
+j if3exit
+if3else:
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+sgt r11 old_temp temperature
+beqz r11 if4exit
+add temp_down_count temp_down_count 1
+sgt r10 temp_down_count 5
+beqz r10 if5exit
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 10
+if5exit:
+if4exit:
+if3exit:
+j if2exit
+if2else:
+lbn target -851746783 HASH("target_pa") Setting Maximum
+div target target 1000
+slt r12 pressure target
+beqz r12 if6else
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 0
+j if6exit
+if6else:
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 10
+if6exit:
+if2exit:
+j if1exit
+if1else:
+sbn -1535893860 HASH("auto_control_light") On 0
+seq r13 old_auto_control 1
+beqz r13 if7exit
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 0
+if7exit:
+if1exit:
+j if0exit
+if0else:
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 0
+sbn -1535893860 HASH("auto_control_light") On 0
+sbn 321604921 HASH("Auto_Control") Open 0
+if0exit:
+move old_auto_control auto_control
+move old_temp temperature
+sleep 1
+j main

@@ -1,0 +1,70 @@
+move r0 0
+move r1 0
+move r2 6350
+main:
+lbn r3 1997212478 HASH("Weather_Station") Mode Maximum
+div r4 r1 10000
+add r4 r2 r4
+s db Setting r4
+seq r15 r0 1
+seq r14 r3 2
+and r13 r15 r14
+beqz r13 if0exit
+slt r12 r2 r1
+beqz r12 if1exit
+move r2 r1
+if1exit:
+if0exit:
+seq r15 r0 2
+seqz r14 r3
+and r13 r15 r14
+beqz r13 if2exit
+move r1 0
+if2exit:
+sub r5 r2 r1
+slt r15 r5 60
+beqz r15 if3else
+sbn -815193061 HASH("next_storm") Mode 7
+j if3exit
+if3else:
+div r5 r5 60
+slt r14 r5 1440
+beqz r14 if4else
+sbn -815193061 HASH("next_storm") Mode 8
+j if4exit
+if4else:
+div r5 r5 1440
+sbn -815193061 HASH("next_storm") Mode 9
+if4exit:
+if3exit:
+sge r15 r3 1
+beqz r15 if5else
+seq r14 r3 1
+beqz r14 if6else
+sbn -828056979 HASH("Weather_Speaker") Mode 7
+sbn -693235651 HASH("Logic_Transmitter") Setting 7
+j if6exit
+if6else:
+sbn -828056979 HASH("Weather_Speaker") Mode 18
+sbn -693235651 HASH("Logic_Transmitter") Setting 18
+if6exit:
+sbn -828056979 HASH("Weather_Speaker") On 1
+j if5exit
+if5else:
+slt r14 r1 10
+beqz r14 if7else
+sbn -828056979 HASH("Weather_Speaker") On 1
+sbn -828056979 HASH("Weather_Speaker") Mode 9
+sbn -693235651 HASH("Logic_Transmitter") Setting 9
+j if7exit
+if7else:
+sbn -828056979 HASH("Weather_Speaker") On 0
+sbn -693235651 HASH("Logic_Transmitter") Setting 0
+if7exit:
+if5exit:
+sbn -815193061 HASH("next_storm") Setting r5
+sbn -815193061 HASH("storm_time") Setting r2
+add r1 r1 1
+move r0 r3
+sleep 1
+j main

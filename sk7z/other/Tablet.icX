@@ -1,0 +1,20 @@
+use loop
+
+var count = 0
+var old_value = 0
+var value = 0
+
+main:
+    count = count + 1
+    value = db.On
+    if old_value == 0 and value == 1
+        count = 0
+    end
+    old_value = value
+    if count == 60
+        db.On = 0
+    end 
+
+    sleep 1
+
+    j main

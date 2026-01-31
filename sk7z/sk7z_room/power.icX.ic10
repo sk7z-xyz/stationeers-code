@@ -1,0 +1,52 @@
+alias old_charge r0
+alias diff_avg r1
+alias state r2
+alias power_generation r3
+alias power_use r4
+alias power_generation_use r5
+alias power_charge r6
+alias power_maximum r7
+alias charge_percent r8
+alias time r9
+alias diff r10
+move old_charge 0
+move diff_avg 0
+move state 0
+main:
+move power_generation 0
+move power_use 0
+move power_generation_use 0
+# lbn power_generation -1388288459 HASH("Station Battery Gen") PowerPotential Sum
+# lbn power_use -1388288459 HASH("Station Battery Base") PowerActual Sum
+lb power_charge -1388288459 Charge Sum
+lb power_maximum -1388288459 Maximum Sum
+div r15 power_charge power_maximum
+mul charge_percent r15 100
+move time 0
+sub diff old_charge power_charge
+sgtz r15 diff
+beqz r15 if0exit
+seqz r14 state
+beqz r14 if1exit
+move diff_avg diff
+move state 1
+if1exit:
+seq r14 state 1
+beqz r14 if2exit
+mul r13 0.995 diff_avg
+mul r12 0.0050000000000000044 diff
+add diff_avg r13 r12
+div time power_charge diff_avg
+if2exit:
+if0exit:
+# sbn -851746783 HASH("PowerGeneration") Setting power_generation
+# sbn -851746783 HASH("PowerUse") Setting power_use
+# sbn -851746783 HASH("PowerChargePercent") Setting charge_percent
+# sbn -851746783 HASH("ChargeTime") Setting time
+# sbn -851746783 HASH("PowerMaximum") Setting power_maximum
+# sbn -851746783 HASH("PowerCharge") Setting power_charge
+# sbn -851746783 HASH("diff_avg") Setting diff_avg
+move old_charge power_charge
+sleep 1
+j main
+j 0

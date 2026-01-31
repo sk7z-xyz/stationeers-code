@@ -1,0 +1,39 @@
+
+ var temperature_control = 0
+ var old_target_temperature = 0
+ var motion_sensor_active_count = 0
+ var count = 0
+main:
+
+    var pressure    = d(-1252983604,"Room_Gas_Sensor").Pressure(Maximum)
+    
+    var temperature = d(-1252983604,"Room_Gas_Sensor").Temperature(Maximum)
+    var rateO2 = d(-1252983604,"Room_Gas_Sensor").RatioOxygen(Maximum)
+    var rateN = d(-1252983604,"Room_Gas_Sensor").RatioNitrogen(Maximum)
+    db.Setting = rateN
+
+    temperature = temperature - 273.15
+    
+
+    if pressure < 70
+        if rateO2 < 0.3
+            d(-1129453144,"ActiveVentInO2").On = 1
+        else
+            d(-1129453144,"ActiveVentInO2").On = 0
+        end
+        if rateN < 0.7
+            d(-1129453144,"ActiveVentInN2").On = 1
+        else
+            d(-1129453144,"ActiveVentInN2").On = 0
+        end
+    else
+        d(-1129453144,"ActiveVentInO2").On = 0
+        d(-1129453144,"ActiveVentInN2").On = 0
+
+    end
+
+
+
+	sleep 1
+
+j main

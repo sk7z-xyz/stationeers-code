@@ -1,0 +1,59 @@
+alias sorter_1 d0
+alias sorter_2 d1
+var old_1_hash = 0
+var old_2_hash = 0
+var old_3_hash = 0
+var count = 0
+
+const quantity = 50
+
+s sorter_1 Mode 1
+clr sorter_1
+sll r10 50 8
+sll r10 r10 8
+or r10 r10 SorterInstruction.FilterQuantityCompare
+put sorter_1 0 r10
+
+
+main:
+    count = count + 1
+    var input_1_hash = d(-851746783,"input_1_hash").Setting(Maximum)
+    var input_2_hash = d(-851746783,"input_2_hash").Setting(Maximum)
+    var input_3_hash = d(-851746783,"input_3_hash").Setting(Maximum)
+    var skip = 1
+    if input_1_hash != old_1_hash
+        skip = 0
+    end
+    if input_2_hash != old_2_hash
+        skip = 0
+    end
+    if input_3_hash != old_3_hash
+        skip = 0
+    end
+    db.Setting = count
+    if skip == 1
+        j main
+    end
+    count = 0
+    old_1_hash = input_1_hash
+    old_2_hash = input_2_hash
+    old_3_hash = input_3_hash
+
+   
+    s sorter_2 Mode 1        # Any モードに設定
+    clr sorter_2             # 既存のフィルターをクリア
+
+    # 各 hash に対するフィルターを登録
+    sll r10 input_1_hash 8
+    or  r10 r10 SorterInstruction.FilterPrefabHashEquals
+    put sorter_2 0 r10
+
+    sll r10 input_2_hash 8
+    or  r10 r10 SorterInstruction.FilterPrefabHashEquals
+    put sorter_2 1 r10
+    
+    sll r10 input_3_hash 8
+    or  r10 r10 SorterInstruction.FilterPrefabHashEquals
+    put sorter_2 2 r10
+    
+j main

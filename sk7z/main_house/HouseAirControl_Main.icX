@@ -1,0 +1,38 @@
+
+ var temperature_control = 0
+ var old_target_temperature = 0
+ var motion_sensor_active_count = 0
+ var count = 0
+ var old_pressure = 100
+main:
+
+    var pressure    = d(-1252983604,"Room_Gas_Sensor").Pressure(Maximum)
+    var temperature = d(-1252983604,"Room_Gas_Sensor").Temperature(Maximum)
+    var rateO2 = d(-1252983604,"Room_Gas_Sensor").RatioOxygen(Maximum)
+    var rateN = d(-1252983604,"Room_Gas_Sensor").RatioNitrogen(Maximum)
+    db.Setting = pressure
+
+    temperature = temperature - 273.15
+
+    if pressure < 67
+        d(-828056979,"Pressure_Speaker").On = 1
+        d(-828056979,"Pressure_Speaker").Mode = 40
+        #warnig
+        if (old_pressure >= 65) && (pressure < 65)
+            d(-793837322,"AirLockDoor").Open = 0
+        end
+    else
+        d(-828056979,"Pressure_Speaker").On = 0
+        d(-828056979,"Pressure_Speaker").Mode = 9
+        if (old_pressure <= 67) && (pressure > 67)
+            d(-793837322,"AirLockDoor").Open = 1
+        end
+    end
+
+
+
+    old_pressure = pressure
+
+	sleep 1
+
+j main

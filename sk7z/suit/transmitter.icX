@@ -1,0 +1,11 @@
+use ic10
+use loop
+
+
+main:
+    d(-693235651,"Logic_Transmitter").Setting = 334
+
+    sleep 1
+
+    j main
+ 

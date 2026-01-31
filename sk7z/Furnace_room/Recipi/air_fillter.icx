@@ -1,0 +1,16 @@
+
+
+
+main:
+	var temp = d(-1252983604,"Gas_Sensor_Air").Temperature(Maximum)
+    temp = temp - 273.15
+    var pressure = d(435685051,"Pipe_Analyzer").Pressure(Maximum)
+    if  pressure < 30000
+        d(-785498334,"PoweredVentLarge").On = 1
+    else
+        d(-785498334,"PoweredVentLarge").On = 0
+    end
+
+	sleep 1
+
+j main

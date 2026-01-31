@@ -1,0 +1,106 @@
+alias temperature_control r0
+alias old_target_temperature r1
+alias motion_sensor_active_count r2
+alias count r3
+alias pressure r4
+alias temperature r5
+alias motion_sensor_active r6
+alias target_temperature r7
+alias co2_rate r8
+alias temperature_diff r9
+alias solor_active r10
+sbn 554524804 HASH("Dial_Target_Temperature") Mode 100
+move temperature_control 0
+move old_target_temperature 0
+move motion_sensor_active_count 0
+move count 0
+main:
+lbn pressure -1252983604 HASH("Gas_Sensor") Pressure Maximum
+lbn temperature -1252983604 HASH("Gas_Sensor") Temperature Maximum
+lbn motion_sensor_active -1713470563 HASH("Motion_Sensor") Activate Maximum
+sub temperature temperature 273.15
+lbn target_temperature 554524804 HASH("Dial_Target_Temperature") Setting Maximum
+sne r15 target_temperature old_target_temperature
+beqz r15 if0exit
+move temperature_control 0
+if0exit:
+move old_target_temperature target_temperature
+s db Setting temperature
+sgt r15 pressure 90
+beqz r15 if1else
+# 排気
+sbn -1129453144 HASH("ActiveVentOutAir") On 1
+sbn -348054045 HASH("Filtration") On 1
+j if1exit
+if1else:
+sbn -1129453144 HASH("ActiveVentOutAir") On 0
+sbn -348054045 HASH("Filtration") On 0
+if1exit:
+lbn co2_rate -1252983604 HASH("Gas_Sensor") RatioCarbonDioxide Maximum
+slt r15 co2_rate 0.1
+beqz r15 if2else
+# 吸気(CO2)
+sbn -1129453144 HASH("ActiveVentInCO2") On 1
+j if2exit
+if2else:
+sbn -1129453144 HASH("ActiveVentInCO2") On 0
+if2exit:
+seq r15 temperature_control 1
+beqz r15 if3else
+sub temperature_diff temperature target_temperature
+abs temperature_diff temperature_diff
+slt r14 temperature_diff 0.1
+beqz r14 if4exit
+move temperature_control 0
+sbn 24258244 HASH("Wall_Heater") On 0
+sbn -739292323 HASH("Wall_Cooler") On 0
+if4exit:
+j if3exit
+if3else:
+sub target_temperature target_temperature 0.5
+slt r14 temperature target_temperature
+beqz r14 if5else
+move temperature_control 1
+sbn 24258244 HASH("Wall_Heater") On 1
+sbn -739292323 HASH("Wall_Cooler") On 0
+j if5exit
+if5else:
+add target_temperature target_temperature 1
+sgt r13 temperature target_temperature
+beqz r13 if6else
+move temperature_control 1
+sbn 24258244 HASH("Wall_Heater") On 0
+sbn -739292323 HASH("Wall_Cooler") On 1
+j if6exit
+if6else:
+sbn 24258244 HASH("Wall_Heater") On 0
+sbn -739292323 HASH("Wall_Cooler") On 0
+if6exit:
+if5exit:
+if3exit:
+seq r15 motion_sensor_active 1
+beqz r15 if7else
+add motion_sensor_active_count motion_sensor_active_count 1
+slt r14 motion_sensor_active_count 100
+beqz r14 if8else
+sbn -793837322 HASH("Green House B-1") Open 1
+j if8exit
+if8else:
+sbn -793837322 HASH("Green House B-1") Open 0
+if8exit:
+j if7exit
+if7else:
+sbn -793837322 HASH("Green House B-1") Open 0
+move motion_sensor_active_count 0
+if7exit:
+lbn solor_active 1076425094 HASH("Daylight_Sensor") Activate Maximum
+seq r15 solor_active 1
+beqz r15 if9else
+sbn -1758710260 HASH("Grow_Light") On 1
+j if9exit
+if9else:
+sbn -1758710260 HASH("Grow_Light") On 0
+if9exit:
+sleep 1
+j main
+j 0

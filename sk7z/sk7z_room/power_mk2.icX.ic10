@@ -1,0 +1,125 @@
+alias old_charge r0
+alias diff_avg r1
+alias power_gen_avg r2
+alias power_use_avg r3
+alias power_gen r4
+alias power_use r5
+alias power_charge r6
+alias count r7
+alias temp r8
+alias diff r9
+alias battery_maximum r10
+alias battery_percent r11
+alias time r12
+init:
+move old_charge 0
+move diff_avg 0
+move power_gen_avg 0
+move power_use_avg 0
+move power_gen 0
+move power_use 0
+move count 0
+move temp 0
+move diff 0
+jal check
+move old_charge power_charge
+yield
+jal check
+sub diff power_charge old_charge
+move diff_avg diff
+add power_gen power_use diff
+move power_use_avg power_use
+move power_gen_avg power_gen
+yield
+main:
+jal check
+lb battery_maximum -1388288459 Maximum Sum
+lbn temp 264413729 HASH("Batch_Reader_Wind_Battery_MAX") Setting Sum
+add battery_maximum battery_maximum temp
+div r15 power_charge battery_maximum
+mul battery_percent r15 100
+sub diff power_charge old_charge
+add r15 power_use diff
+sub temp r15 power_gen
+abs temp temp
+slt r15 temp 5000
+beqz r15 if0exit
+add power_gen power_use diff
+if0exit:
+mul r15 0.9995 diff_avg
+mul r14 0.0004999999999999449 diff
+add diff_avg r15 r14
+move time 0
+sltz r15 diff_avg
+beqz r15 if1else
+div r14 power_charge diff_avg
+mul time r14 -1
+j if1exit
+if1else:
+sub r14 battery_maximum power_charge
+div time r14 diff_avg
+if1exit:
+slt r15 time 60
+beqz r15 if2else
+sbn -815193061 HASH("battery_time") Mode 7
+j if2exit
+if2else:
+div time time 60
+slt r14 time 1440
+beqz r14 if3else
+sbn -815193061 HASH("battery_time") Mode 8
+j if3exit
+if3else:
+div time time 1440
+sbn -815193061 HASH("battery_time") Mode 9
+if3exit:
+if2exit:
+sgtz r15 diff_avg
+beqz r15 if4exit
+sub time 0 time
+if4exit:
+sbn -815193061 HASH("battery_time") Setting time
+mul r15 0.9995 diff_avg
+mul r14 0.0004999999999999449 diff
+add diff_avg r15 r14
+mul r15 0.9995 power_gen_avg
+mul r14 0.0004999999999999449 power_gen
+add power_gen_avg r15 r14
+mul r15 0.9995 power_use_avg
+mul r14 0.0004999999999999449 power_use
+add power_use_avg r15 r14
+sbn -851746783 HASH("power_gen") Setting power_gen
+sbn -851746783 HASH("power_use") Setting power_use
+sbn -851746783 HASH("battery_per") Setting battery_percent
+sbn -851746783 HASH("diff") Setting diff
+sbn -851746783 HASH("diff_avg") Setting diff_avg
+sbn -851746783 HASH("battery_charge") Setting power_charge
+sbn -851746783 HASH("battery_max") Setting battery_maximum
+sbn -815193061 HASH("power_gen") Setting power_gen
+sbn -815193061 HASH("power_gen") Mode 2
+sbn -815193061 HASH("power_gen_avg") Setting power_gen_avg
+sbn -815193061 HASH("power_gen_avg") Mode 2
+sbn -815193061 HASH("power_use") Setting power_use
+sbn -815193061 HASH("power_use") Mode 2
+sbn -815193061 HASH("power_use_avg") Setting power_use_avg
+sbn -815193061 HASH("power_use_avg") Mode 2
+div temp power_charge battery_maximum
+sbn -815193061 HASH("battery_per") Setting temp
+sbn -815193061 HASH("battery_per") Mode 1
+sbn -815193061 HASH("diff") Setting diff
+sbn -815193061 HASH("diff_avg") Setting diff_avg
+lbn temp 1997212478 HASH("Weather_Station") Mode Maximum
+seq r15 temp 2
+beqz r15 if5exit
+j init
+if5exit:
+move old_charge power_charge
+yield
+j main
+j 0
+check:
+lbn power_use 1036015121 HASH("Cable_Analyzer_use") PowerActual Sum
+lb power_charge -1388288459 Charge Sum
+lbn temp 264413729 HASH("Batch_Reader_Wind_Battery_Charge") Setting Sum
+add power_charge power_charge temp
+j ra

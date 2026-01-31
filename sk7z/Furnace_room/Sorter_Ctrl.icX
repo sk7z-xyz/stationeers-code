@@ -1,0 +1,90 @@
+# steel_ingot iron_ore coal_ore none
+stack -654790771 1758427767 1724793494 1
+
+# solder_ingot iron_ore lead_ore none
+stack -82508479 1758427767 -190236170 1
+
+# lead_ingot lead_ore none none
+stack 2134647745 -190236170 1 1
+
+# silver_ingot silver_ore none none
+stack -929742000 -916518678 1 1
+
+# silicon_ingot silicon_ore none none
+stack -290196476 1103972403 1 1
+
+# nickel_ingot nickel_ore none none
+stack -1406385572 1830218956 1 1
+# iron_ingot iron_ore none none
+stack -1301215609 1758427767 1 1
+
+# invar_ingot iron_ore nickel_ore none
+stack -297990285 1758427767 1830218956 1
+
+# gold_ingot gold_ore none none
+stack 226410516 -1348105509 1 1	
+
+# electrum_ingot silver_ore gold_ore none
+stack 502280180 -916518678 -1348105509 1
+
+# copper_ingot copper_ore none none
+stack -404336834 -707307845 1 1
+
+# constantan_ingot copper_ore nickel_ore none
+stack 1058547521 -707307845 1830218956 1
+
+# astroloy_ingot steel_ingot copper_ore cobalt_ore
+stack 412924554 -654790771 -707307845 -983091249
+
+# hastelloy_ingot silver_ore nickel_ore cobalt_ore
+stack 1579842814 -916518678 1830218956 -983091249
+
+# inconel_ingot gold_ore nickel_ore steel_ingot
+stack -787796599 -1348105509 1830218956 -654790771
+
+# waspaloy_ingot lead_ore silver_ore nickel_ore
+stack 156348098 -190236170 -916518678 1830218956
+
+# stellite_ingot silicon_ore silver_ore cobalt_ore
+stack -1897868623 1103972403 -916518678 -983091249
+
+var dial_value = 0      # 選択用ダイヤル値
+var index = 0           # インゴット単位のカウンタ
+var current_hash = 0    # foreachで読み込むスタック値
+var output_hash = 0
+var input_hash_1 = 0
+var input_hash_2 = 0
+var input_hash_3 = 0
+var found = 0
+var target_stack = 0
+main:
+    d(554524804,"IngotDial").Mode = 17
+    dial_value = d(554524804,"IngotDial").Setting(Maximum)
+
+    current_hash = 0
+    index = 0
+	output_hash = 0
+	input_hash_1 = 0
+	input_hash_2 = 0
+	input_hash_3 = 0
+	found = 0
+	target_stack = dial_value * 4
+	sp = target_stack + 1
+	peek current_hash
+	output_hash = current_hash
+	db.Setting = output_hash
+	#最適化
+	add sp sp 1
+	peek current_hash
+	input_hash_1 = current_hash
+	add sp sp 1
+	peek current_hash
+	input_hash_2 = current_hash
+	add sp sp 1
+	peek current_hash
+	input_hash_3 = current_hash
+	d(-851746783,"output").Setting = output_hash
+	d(-851746783,"input_1").Setting = input_hash_1
+	d(-851746783,"input_2").Setting = input_hash_2
+	d(-851746783,"input_3").Setting = input_hash_3
+j main

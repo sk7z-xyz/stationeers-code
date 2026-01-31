@@ -1,0 +1,49 @@
+var wait_count = 0
+var control_count = 0
+var loop_sound_count = 0
+define warning_kPa 50000
+define danger_kPa 53000
+define safety_control_start_kPa 55000
+define loop_sound_restart 5
+define next_auto_contorl_wait 10
+ 
+main:# ---- caution 以上はアラームON ----
+	d(-828056979,"Furnace_Spaker").On = 1
+	var pressure = d(545937711,"Advanced_Furnace").Pressure(Maximum)
+
+	if pressure >= safety_control_start_kPa
+
+		# コントロールアラーム
+		d(-828056979,"Furnace_Spaker").Mode = 11
+
+		# 入力閉鎖
+		d(545937711,"Advanced_Furnace").SettingInput = 0
+
+		control_count = control_count + 1
+        var control_level = control_count * 10
+		# 出力制御
+		d(545937711,"Advanced_Furnace").SettingOutput = control_level
+
+	else
+		# ---- 制御カウントリセット ----
+        if control_count > 0
+			control_count = 0
+			d(545937711,"Advanced_Furnace").SettingOutput = 0
+		end
+        loop_sound_count = loop_sound_count + 1
+		if pressure >= danger_kPa
+            if loop_sound_count < loop_sound_restart
+			    d(-828056979,"Furnace_Spaker").Mode = 15
+            else
+                d(-828056979,"Furnace_Spaker").On = 0
+                loop_sound_count = 0
+            end
+		else
+            if loop_sound_count < loop_sound_restart
+                d(-828056979,"Furnace_Spaker").Mode = 16
+            else
+                d(-828056979,"Furnace_Spaker").On = 0
+                loop_sound_count = 0
+            end
+		end
+	end

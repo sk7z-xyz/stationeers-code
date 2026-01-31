@@ -1,0 +1,37 @@
+move r0 0
+move r1 0
+move r2 0
+move r3 0
+move r4 0
+main:
+l r4 d0 Quantity
+seqz r15 r3
+beqz r15 if0exit
+s d1 On 1
+move r2 r4
+move r3 1
+move r0 0
+move r1 r4
+j main
+if0exit:
+add r0 r0 1
+sge r15 r0 3600
+beqz r15 if1exit
+move r0 0
+move r2 r4
+if1exit:
+slt r15 r4 r2
+beqz r15 if2exit
+move r2 r4
+if2exit:
+sgt r15 r4 r2
+beqz r15 if3else
+s d1 On 1
+j if3exit
+if3else:
+s l On 0
+if3exit:
+move r1 r4
+yield
+j main
+j 0

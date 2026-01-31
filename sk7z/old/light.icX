@@ -1,0 +1,50 @@
+use loop
+
+alias sensor d0
+alias light d1
+
+const THIRTY_MINUTES_TICKS = 3600
+
+var tickCounter = 0
+var prevQuantity = 0
+var minQuantity = 0
+var initialized = 0   # 初期化済みフラグ
+var currentQuantity = 0
+
+main:
+    currentQuantity = sensor.Quantity
+
+    # 初回ループは必ずONにする
+    if initialized == 0
+        light.On = 1
+        minQuantity = currentQuantity
+        initialized = 1
+        tickCounter = 0
+        prevQuantity = currentQuantity
+        j main
+    end
+
+    # Tickカウント
+    tickCounter = tickCounter + 1
+
+    # 30分経過でリセット
+    if tickCounter >= THIRTY_MINUTES_TICKS
+        tickCounter = 0
+        minQuantity = currentQuantity
+    end
+
+    # 過去最少人数を更新（人数が減った場合のみ）
+    if currentQuantity < minQuantity
+        minQuantity = currentQuantity
+    end
+
+    # ON/OFF判定
+    if currentQuantity > minQuantity
+        light.On = 1
+    else
+        l.On = 0
+    end
+
+    prevQuantity = currentQuantity
+    yield
+    j main

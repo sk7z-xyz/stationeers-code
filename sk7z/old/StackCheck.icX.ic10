@@ -1,0 +1,5 @@
+alias sorter r0
+main:
+s sorter Mode 0
+s sorter ClearMemory 1
+j 0

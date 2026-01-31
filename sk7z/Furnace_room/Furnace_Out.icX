@@ -1,0 +1,50 @@
+var wait_count = 0
+ 
+main:
+	d(-828056979,"Furnace_Spaker").Volume = 100
+
+	
+	var pressure = d(545937711,"Advanced_Furnace").Pressure(Maximum)
+	var temperature = d(545937711,"Advanced_Furnace").Temperature(Maximum)
+    var recipeHash = d(545937711,"Advanced_Furnace").RecipeHash(Maximum)
+    temperature = temperature - 273.15
+
+    var min_temp = d(-851746783,"min_temp").Setting(Maximum)
+    var max_temp = d(-851746783,"max_temp").Setting(Maximum)
+
+    var min_pa = d(-851746783,"min_pa").Setting(Maximum)
+    var max_pa = d(-851746783,"max_pa").Setting(Maximum)
+	min_pa = min_pa / 1000  # kPa変換
+    max_pa = max_pa / 1000  # kPa変換
+    var target_recipi_hash = d(-851746783,"output_hash").Setting(Maximum)
+    var skip = 0
+    if recipeHash != target_recipi_hash
+        skip = 1
+    end
+    if temperature < min_temp
+        skip = 2
+    end
+    if temperature > max_temp
+        skip = 3
+    end
+    if pressure < min_pa
+        skip = 4
+    end
+    if pressure > max_pa
+        skip = 5
+    end
+    if skip == 0
+        wait_count = wait_count + 1
+        if wait_count > 10
+            d(545937711,"Advanced_Furnace").Open = 1
+            wait_count = 0
+        else
+            d(545937711,"Advanced_Furnace").Open = 0
+        end
+    else
+        wait_count = 0
+        d(545937711,"Advanced_Furnace").Open = 0
+    end
+
+	sleep 1
+j main

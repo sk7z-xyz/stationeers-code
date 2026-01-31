@@ -1,0 +1,11 @@
+main:
+lbn r0 435685051 HASH("Pipe_Analyzer") Pressure Maximum
+sgt r15 r0 45000
+beqz r15 if0else
+sbn -1280984102 HASH("Digital_Valve") On 1
+j if0exit
+if0else:
+sbn -1280984102 HASH("Digital_Valve") On 0
+if0exit:
+yield
+j main

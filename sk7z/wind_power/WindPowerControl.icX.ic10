@@ -1,0 +1,91 @@
+alias rate r0
+alias max_rate r1
+alias max_index r2
+alias index r3
+alias hash r4
+alias temp r5
+clr db
+push HASH("1")
+push HASH("2")
+push HASH("3")
+push HASH("4")
+push HASH("5")
+push HASH("6")
+push HASH("7")
+push HASH("8")
+push HASH("9")
+push HASH("10")
+push HASH("11")
+push HASH("12")
+push HASH("13")
+push HASH("14")
+push HASH("15")
+push HASH("16")
+push HASH("17")
+push HASH("18")
+push HASH("19")
+push HASH("20")
+push HASH("21")
+push HASH("22")
+push HASH("23")
+push HASH("24")
+push HASH("25")
+push HASH("26")
+push HASH("27")
+push HASH("28")
+push HASH("29")
+push HASH("30")
+push HASH("31")
+push 0
+main:
+move rate 0
+move max_rate 0
+move max_index 0
+move index 1
+move hash 0
+move sp 1
+while0:
+peek hash
+lbn rate -1388288459 hash Ratio Average
+sgt r15 rate max_rate
+beqz r15 if0exit
+move max_rate rate
+move max_index index
+if0exit:
+add index index 1
+breqz hash 3
+add sp sp 1
+j while0
+while0exit:
+move index 1
+move sp 1
+while1:
+peek hash
+seq r15 index max_index
+beqz r15 if1exit
+move temp 0
+add temp index max_rate
+s db Setting temp
+sbn -1423212473 hash On 1
+if1exit:
+add index index 1
+breqz hash 3
+add sp sp 1
+j while1
+while1exit:
+move index 1
+move sp 1
+while2:
+peek hash
+sne r15 index max_index
+beqz r15 if2exit
+sbn -1423212473 hash On 0
+if2exit:
+add index index 1
+breqz hash 3
+add sp sp 1
+j while2
+while2exit:
+sleep 1
+j main
+j 0

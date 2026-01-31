@@ -1,0 +1,15 @@
+alias hs d0 #HumanSensor
+#alias ss d1 #SolorSensor
+alias li d2 #Light
+loop:
+    move r0 0
+    move r1 1
+    #
+    l r2 hs Quantity
+    beq r2 r0 off
+
+    s li On r1
+    j loop
+off:
+    s li On r0
+    j loop

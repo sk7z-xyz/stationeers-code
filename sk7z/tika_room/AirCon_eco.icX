@@ -1,0 +1,12 @@
+
+main:
+	var pressure = d(435685051,"Pipe_Analyzer").Pressure(Maximum)
+
+    if  pressure > 45000
+        d(-1280984102,"Digital_Valve").On = 1
+    else
+        d(-1280984102,"Digital_Valve").On = 0
+    end
+
+	yield
+j main

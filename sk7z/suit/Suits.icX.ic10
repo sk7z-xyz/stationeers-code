@@ -1,0 +1,102 @@
+alias helmetOpen r0
+alias externalPressure r1
+alias externalTemp r2
+alias pos_old r3
+alias count r4
+alias sound r5
+alias pos r6
+# =========================
+# Suit Helmet Pressure / Temp Control (ICX)
+# =========================
+# ---- Constants ----
+define MIN_PRESSURE 55
+define MAX_PRESSURE 125
+define MIN_TEMP 280
+define MAX_TEMP 312
+# ---- Devices ----
+alias Helmet   d0
+alias Backpack d1
+# ---- Variables ----
+move helmetOpen 0
+move externalPressure 0
+move externalTemp 0
+move pos_old 0
+move count 0
+# ---- Initial Settings ----
+s db PressureSetting 50
+s db TemperatureSetting 294
+# =========================
+main:
+# ---- Read State ----
+l helmetOpen Helmet Open
+l externalPressure db PressureExternal
+l externalTemp db TemperatureExternal
+# ---- Override Check (filter slot 4 or 7) ----
+# =========================
+# Helmet OPEN
+# =========================
+seq r15 helmetOpen 1
+beqz r15 if0exit
+slt r14 externalPressure MIN_PRESSURE
+beqz r14 if1exit
+s Helmet Open 0
+if1exit:
+sgt r14 externalPressure MAX_PRESSURE
+beqz r14 if2exit
+s Helmet Open 0
+if2exit:
+slt r14 externalTemp MIN_TEMP
+beqz r14 if3exit
+s Helmet Open 0
+if3exit:
+sgt r14 externalTemp MAX_TEMP
+beqz r14 if4exit
+s Helmet Open 0
+if4exit:
+s db On 0
+s db Filtration 0
+s db AirRelease 0
+if0exit:
+# =========================
+# Helmet CLOSED
+# =========================
+seqz r15 helmetOpen
+beqz r15 if5exit
+sge r14 externalPressure MIN_PRESSURE
+beqz r14 if6exit
+sle r13 externalPressure MAX_PRESSURE
+beqz r13 if7exit
+sge r12 externalTemp MIN_TEMP
+beqz r12 if8exit
+sle r11 externalTemp MAX_TEMP
+beqz r11 if9exit
+s Helmet Open 1
+if9exit:
+if8exit:
+if7exit:
+if6exit:
+s db On 1
+s db Filtration 1
+s db AirRelease 1
+if5exit:
+l sound db Setting
+s db SoundAlert sound
+s db Volume 50
+l pos db Orientation
+floor pos pos
+seq r15 pos pos_old
+beqz r15 if10else
+sgt r14 count 300
+beqz r14 if11exit
+s Helmet On 0
+if11exit:
+add count count 1
+j if10exit
+if10else:
+move count 0
+s Helmet On 1
+if10exit:
+move pos_old pos
+sleep 1
+j main
+j 0

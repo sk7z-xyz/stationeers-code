@@ -1,0 +1,16 @@
+alias temp r0
+alias pressure r1
+main:
+lbn temp -1252983604 HASH("Gas_Sensor_Air") Temperature Maximum
+sub temp temp 273.15
+lbn pressure 435685051 HASH("Pipe_Analyzer") Pressure Maximum
+slt r15 pressure 30000
+beqz r15 if0else
+sbn -785498334 HASH("PoweredVentLarge") On 1
+j if0exit
+if0else:
+sbn -785498334 HASH("PoweredVentLarge") On 0
+if0exit:
+sleep 1
+j main
+j 0

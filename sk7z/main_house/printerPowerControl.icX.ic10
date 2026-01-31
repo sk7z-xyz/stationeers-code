@@ -1,0 +1,73 @@
+move r0 300
+move r1 300
+move r2 300
+move r3 300
+move r4 0
+move r5 0
+move r6 0
+move r7 0
+move r8 0
+main:
+move r4 r0
+jal check_and_shutdown
+move r0 r4
+seq r15 r7 1
+beqz r15 if0exit
+if0exit:
+seq r15 r8 1
+beqz r15 if1exit
+if1exit:
+move r4 r1
+jal check_and_shutdown
+move r1 r4
+seq r15 r7 1
+beqz r15 if2exit
+if2exit:
+seq r15 r8 1
+beqz r15 if3exit
+if3exit:
+move r4 r2
+jal check_and_shutdown
+move r2 r4
+seq r15 r7 1
+beqz r15 if4exit
+if4exit:
+seq r15 r8 1
+beqz r15 if5exit
+if5exit:
+move r4 r3
+jal check_and_shutdown
+move r3 r4
+seq r15 r7 1
+beqz r15 if6exit
+if6exit:
+seq r15 r8 1
+beqz r15 if7exit
+if7exit:
+sleep 1
+j main
+j 0
+check_and_shutdown:
+move r7 0
+move r8 0
+seq r15 r5 1
+beqz r15 if8else
+move r7 1
+seq r14 r6 1
+beqz r14 if9else
+move r4 300
+j if9exit
+if9else:
+sub r4 r4 1
+seqz r13 r4
+beqz r13 if10exit
+move r8 1
+move r4 300
+if10exit:
+if9exit:
+j if8exit
+if8else:
+move r8 1
+move r4 300
+if8exit:
+j ra

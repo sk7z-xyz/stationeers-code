@@ -1,0 +1,85 @@
+
+ d(554524804,"Dial_Target_Temperature").Mode = 100
+ var temperature_control = 0
+ var old_target_temperature = 0
+ var motion_sensor_active_count = 0
+ var count = 0
+main:
+	var pressure = d(-1252983604,"Gas_Sensor").Pressure(Maximum)
+    var temperature = d(-1252983604,"Gas_Sensor").Temperature(Maximum)
+    var motion_sensor_active = d(-1713470563,"Motion_Sensor").Activate(Maximum)
+
+    temperature = temperature - 273.15
+
+    var target_temperature = d(554524804,"Dial_Target_Temperature").Setting(Maximum)
+    if target_temperature != old_target_temperature 
+       temperature_control = 0
+    end
+    old_target_temperature = target_temperature
+
+    db.Setting = temperature
+    if pressure > 90 
+        #排気
+        d(-1129453144,"ActiveVentOutAir").On = 1
+        d(-348054045,"Filtration").On = 1
+    else
+        d(-1129453144,"ActiveVentOutAir").On = 0
+        d(-348054045,"Filtration").On = 0
+    end
+
+    var co2_rate = d(-1252983604,"Gas_Sensor").RatioCarbonDioxide(Maximum)
+    if co2_rate < 0.1
+        #吸気(CO2)
+        d(-1129453144,"ActiveVentInCO2").On = 1
+    else
+        d(-1129453144,"ActiveVentInCO2").On = 0
+    end
+
+    if temperature_control == 1
+        var temperature_diff = temperature - target_temperature
+        temperature_diff = abs(temperature_diff)
+        if temperature_diff < 0.1
+           temperature_control = 0
+            d(24258244,"Wall_Heater").On = 0
+            d(-739292323,"Wall_Cooler").On = 0
+        end
+    else
+        target_temperature = target_temperature - 0.5
+        if temperature < target_temperature
+            temperature_control = 1 
+            d(24258244,"Wall_Heater").On = 1
+            d(-739292323,"Wall_Cooler").On = 0
+        else
+            target_temperature = target_temperature + 1
+            if temperature > target_temperature
+                temperature_control = 1
+                d(24258244,"Wall_Heater").On = 0
+                d(-739292323,"Wall_Cooler").On = 1
+            else
+                d(24258244,"Wall_Heater").On = 0
+                d(-739292323,"Wall_Cooler").On = 0
+            end
+        end
+    end
+
+    if motion_sensor_active == 1
+        motion_sensor_active_count = motion_sensor_active_count + 1
+        if motion_sensor_active_count < 100
+            d(-793837322,"Green House B-1").Open = 1
+        else
+            d(-793837322,"Green House B-1").Open = 0
+        end
+    else
+        d(-793837322,"Green House B-1").Open = 0
+        motion_sensor_active_count = 0
+    end
+    var solor_active = d(1076425094,"Daylight_Sensor").Activate(Maximum)
+    if solor_active == 1
+        d(-1758710260,"Grow_Light").On = 1
+    else
+        d(-1758710260,"Grow_Light").On = 0
+    end
+    
+	sleep 1
+
+j main

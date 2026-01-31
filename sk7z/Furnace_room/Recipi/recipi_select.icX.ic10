@@ -1,0 +1,116 @@
+alias dial_value r0
+alias output_hash r1
+alias input_hash r2
+alias input_rate r3
+alias min_temp r4
+alias max_temp r5
+alias min_pa r6
+alias max_pa r7
+alias target_stack r8
+alias current_hash r9
+alias dial_multi_value r10
+alias target r11
+move dial_value 0 #選択用ダイヤル値
+move output_hash 0
+move input_hash 0
+move input_rate 0
+move min_temp 0
+move max_temp 0
+move min_pa 0
+move max_pa 0
+move target_stack 0
+move current_hash 0 #foreachで読み込むスタック値
+move dial_multi_value 0
+main:
+sbn 554524804 HASH("IngotDial") Mode 17
+lbn dial_value 554524804 HASH("IngotDial") Setting Maximum
+sbn 554524804 HASH("IngotDialMulti") Mode 10
+lbn dial_multi_value 554524804 HASH("IngotDialMulti") Setting Maximum
+sltz r15 dial_value
+beqz r15 if0exit
+move dial_value 0
+if0exit:
+sgt r15 dial_value 20
+beqz r15 if1exit
+move dial_value 0
+if1exit:
+s db Setting dial_value
+mul r15 dial_value 11
+add target_stack r15 1
+move sp target_stack
+peek current_hash
+move output_hash current_hash
+sbn -851746783 HASH("output_hash") Setting output_hash
+add sp sp 1
+peek current_hash
+move input_hash current_hash
+add sp sp 1
+peek current_hash
+move input_rate current_hash
+mul input_rate input_rate dial_multi_value
+sbn -851746783 HASH("input_1_hash") Setting input_hash
+sbn -851746783 HASH("input_1_rate") Setting input_rate
+sbn -815193061 HASH("input_1_rate") Setting input_rate
+add sp sp 1
+peek current_hash
+move input_hash current_hash
+add sp sp 1
+peek current_hash
+move input_rate current_hash
+mul input_rate input_rate dial_multi_value
+sbn -851746783 HASH("input_2_hash") Setting input_hash
+sbn -851746783 HASH("input_2_rate") Setting input_rate
+sbn -815193061 HASH("input_2_rate") Setting input_rate
+add sp sp 1
+peek current_hash
+move input_hash current_hash
+add sp sp 1
+peek current_hash
+move input_rate current_hash
+mul input_rate input_rate dial_multi_value
+sbn -851746783 HASH("input_3_hash") Setting input_hash
+sbn -851746783 HASH("input_3_rate") Setting input_rate
+sbn -815193061 HASH("input_3_rate") Setting input_rate
+add sp sp 1
+peek current_hash
+move min_pa current_hash
+add sp sp 1
+peek current_hash
+move max_pa current_hash
+add sp sp 1
+peek current_hash
+move min_temp current_hash
+add sp sp 1
+peek current_hash
+move max_temp current_hash
+add sp sp 1
+sbn -851746783 HASH("min_temp") Setting min_temp
+sbn -815193061 HASH("min_temp") Setting min_temp
+sbn -815193061 HASH("min_temp") Mode 4
+sbn -851746783 HASH("max_temp") Setting max_temp
+sbn -815193061 HASH("max_temp") Setting max_temp
+sbn -815193061 HASH("max_temp") Mode 4
+add target min_temp 30
+sbn -851746783 HASH("target_temp") Setting target
+sbn -815193061 HASH("target_temp") Setting target
+sbn -815193061 HASH("target_temp") Mode 4
+sbn -851746783 HASH("min_pa") Setting min_pa
+sbn -815193061 HASH("min_pa") Setting min_pa
+sbn -815193061 HASH("min_pa") Mode 14
+sbn -851746783 HASH("max_pa") Setting max_pa
+sbn -815193061 HASH("max_pa") Setting max_pa
+sbn -815193061 HASH("max_pa") Mode 14
+sgt r15 max_pa 51000000
+beqz r15 if2else
+add r14 min_pa 51000000
+div target r14 2
+j if2exit
+if2else:
+add r14 min_pa max_pa
+div target r14 2
+if2exit:
+sbn -851746783 HASH("target_pa") Setting target
+sbn -815193061 HASH("target_pa") Setting target
+sbn -815193061 HASH("target_pa") Mode 14
+j main
+j 0

@@ -1,0 +1,118 @@
+var dial_value = 0      # 選択用ダイヤル値
+var output_hash = 0
+var input_hash = 0
+var input_rate = 0
+var min_temp = 0
+var max_temp = 0
+var min_pa = 0
+var max_pa = 0
+var target_stack = 0
+var current_hash = 0    # foreachで読み込むスタック値
+var dial_multi_value = 0
+
+
+main:
+    d(554524804,"IngotDial").Mode = 17
+    dial_value = d(554524804,"IngotDial").Setting(Maximum)
+    d(554524804,"IngotDialMulti").Mode = 10
+    dial_multi_value = d(554524804,"IngotDialMulti").Setting(Maximum)
+    if dial_value < 0
+        dial_value = 0
+    end
+    if dial_value > 20
+        dial_value = 0
+    end
+
+    db.Setting = dial_value
+	target_stack = dial_value * 11 + 1
+	sp = target_stack
+	peek current_hash
+	output_hash = current_hash
+
+    d(-851746783,"output_hash").Setting = output_hash
+	
+    add sp sp 1
+	peek current_hash
+	input_hash = current_hash
+    add sp sp 1
+    peek current_hash
+    input_rate = current_hash
+    input_rate = input_rate * dial_multi_value
+	d(-851746783,"input_1_hash").Setting = input_hash
+    d(-851746783,"input_1_rate").Setting = input_rate
+    d(-815193061,"input_1_rate").Setting = input_rate
+
+
+	add sp sp 1
+	peek current_hash
+	input_hash = current_hash
+    add sp sp 1
+    peek current_hash
+    input_rate = current_hash
+    input_rate = input_rate * dial_multi_value
+	d(-851746783,"input_2_hash").Setting = input_hash
+    d(-851746783,"input_2_rate").Setting = input_rate
+    d(-815193061,"input_2_rate").Setting = input_rate
+
+	add sp sp 1
+	peek current_hash
+	input_hash = current_hash
+    add sp sp 1
+    peek current_hash
+    input_rate = current_hash
+    input_rate = input_rate * dial_multi_value
+    d(-851746783,"input_3_hash").Setting = input_hash
+    d(-851746783,"input_3_rate").Setting = input_rate
+    d(-815193061,"input_3_rate").Setting = input_rate
+
+
+    add sp sp 1
+    peek current_hash
+    min_pa = current_hash
+    add sp sp 1
+    peek current_hash
+    max_pa = current_hash
+    add sp sp 1
+    peek current_hash
+    min_temp = current_hash
+    add sp sp 1
+    peek current_hash
+    max_temp = current_hash
+    add sp sp 1
+
+
+
+
+
+    d(-851746783,"min_temp").Setting = min_temp
+    d(-815193061,"min_temp").Setting = min_temp
+    d(-815193061,"min_temp").Mode = 4
+
+    d(-851746783,"max_temp").Setting = max_temp
+    d(-815193061,"max_temp").Setting = max_temp
+    d(-815193061,"max_temp").Mode = 4
+    var target = min_temp + 30
+
+    d(-851746783,"target_temp").Setting = target
+    d(-815193061,"target_temp").Setting = target
+    d(-815193061,"target_temp").Mode = 4
+
+    d(-851746783,"min_pa").Setting = min_pa
+    d(-815193061,"min_pa").Setting = min_pa
+    d(-815193061,"min_pa").Mode = 14
+
+
+    d(-851746783,"max_pa").Setting = max_pa
+    d(-815193061,"max_pa").Setting = max_pa
+    d(-815193061,"max_pa").Mode = 14
+    if max_pa > 51000000
+        target = (min_pa + 51000000) / 2
+    else
+        target = (min_pa + max_pa) / 2
+    end
+    d(-851746783,"target_pa").Setting = target
+    d(-815193061,"target_pa").Setting = target
+    d(-815193061,"target_pa").Mode = 14
+
+
+j main

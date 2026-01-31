@@ -1,0 +1,63 @@
+alias wait_count r0
+alias pressure r1
+alias temperature r2
+alias recipeHash r3
+alias min_temp r4
+alias max_temp r5
+alias min_pa r6
+alias max_pa r7
+alias target_recipi_hash r8
+alias skip r9
+move wait_count 0
+main:
+sbn -828056979 HASH("Furnace_Spaker") Volume 100
+lbn pressure 545937711 HASH("Advanced_Furnace") Pressure Maximum
+lbn temperature 545937711 HASH("Advanced_Furnace") Temperature Maximum
+lbn recipeHash 545937711 HASH("Advanced_Furnace") RecipeHash Maximum
+sub temperature temperature 273.15
+lbn min_temp -851746783 HASH("min_temp") Setting Maximum
+lbn max_temp -851746783 HASH("max_temp") Setting Maximum
+lbn min_pa -851746783 HASH("min_pa") Setting Maximum
+lbn max_pa -851746783 HASH("max_pa") Setting Maximum
+div min_pa min_pa 1000
+div max_pa max_pa 1000
+lbn target_recipi_hash -851746783 HASH("output_hash") Setting Maximum
+move skip 0
+sne r15 recipeHash target_recipi_hash
+beqz r15 if0exit
+move skip 1
+if0exit:
+slt r15 temperature min_temp
+beqz r15 if1exit
+move skip 2
+if1exit:
+sgt r15 temperature max_temp
+beqz r15 if2exit
+move skip 3
+if2exit:
+slt r15 pressure min_pa
+beqz r15 if3exit
+move skip 4
+if3exit:
+sgt r15 pressure max_pa
+beqz r15 if4exit
+move skip 5
+if4exit:
+seqz r15 skip
+beqz r15 if5else
+add wait_count wait_count 1
+sgt r14 wait_count 10
+beqz r14 if6else
+sbn 545937711 HASH("Advanced_Furnace") Open 1
+move wait_count 0
+j if6exit
+if6else:
+sbn 545937711 HASH("Advanced_Furnace") Open 0
+if6exit:
+j if5exit
+if5else:
+move wait_count 0
+sbn 545937711 HASH("Advanced_Furnace") Open 0
+if5exit:
+sleep 1
+j main

@@ -1,0 +1,80 @@
+var old_auto_control = 0
+var old_temp = 0
+var temp_down_count = 10
+var target = 0
+
+
+main:
+	d(-828056979,"Furnace_Spaker").Volume = 100
+	
+
+	# ---- 圧力取得 ----
+	#var pressure = d(-851746783, "debug_kPa").Setting(Maximum)
+	var pressure = d(545937711,"Advanced_Furnace").Pressure(Maximum)
+	var temperature = d(545937711,"Advanced_Furnace").Temperature(Maximum)　
+	temperature = temperature - 273.15
+	var auto_control = d(321604921,"Auto_Control").Setting(Maximum)
+	#個数チェック
+	target = d(545937711,"Advanced_Furnace").Reagents(Maximum)
+
+	if target > 0
+		if auto_control == 1
+			d(-1535893860,"auto_control_light").On = 1
+			#target_temp
+			target = d(-851746783, "target_temp").Setting(Maximum)
+			if temperature < target
+			    #target_pa
+				target = d(-851746783, "target_pa").Setting(Maximum)
+				target = target / 1000  # kPa変換
+				if pressure < target 
+					#温度未満かつ圧力未満ならInput開始
+					d(545937711,"Advanced_Furnace").Activate = 1
+					d(545937711,"Advanced_Furnace").SettingInput = 10
+					d(545937711,"Advanced_Furnace").SettingOutput = 0
+					temp_down_count = 0
+				else
+					#圧力超えたらInput停止
+					d(545937711,"Advanced_Furnace").SettingInput = 0
+					if old_temp > temperature
+						#5Tick連続で温度下がってたら燃料不足と判断
+						temp_down_count = temp_down_count + 1
+						if temp_down_count > 5
+							#Outputを上げて圧力をさげる
+							d(545937711,"Advanced_Furnace").SettingOutput = 10
+						end
+					end
+				end
+			else
+				target = d(-851746783, "target_pa").Setting(Maximum)
+				target = target / 1000  # kPa変換
+				if pressure < target 
+					#温度以上かつ圧力未満は何もしない
+					d(545937711,"Advanced_Furnace").SettingInput = 0
+					d(545937711,"Advanced_Furnace").SettingOutput = 0
+				else
+					#圧力高いならOutputで圧力下げる
+					d(545937711,"Advanced_Furnace").SettingInput = 0
+					d(545937711,"Advanced_Furnace").SettingOutput = 10
+				end
+			end
+				
+		else
+			d(-1535893860,"auto_control_light").On = 0
+			if old_auto_control == 1
+				d(545937711,"Advanced_Furnace").SettingInput = 0
+				d(545937711,"Advanced_Furnace").SettingOutput = 0
+			end
+		end
+	else
+		d(545937711,"Advanced_Furnace").SettingInput = 0
+		d(545937711,"Advanced_Furnace").SettingOutput = 0
+		d(-1535893860,"auto_control_light").On = 0
+		d(321604921,"Auto_Control").Open = 0
+	end
+	old_auto_control = auto_control
+	old_temp = temperature
+	# ---- warning_kPa 未満 → アラーム停止 ----
+	
+
+	sleep 1
+j main

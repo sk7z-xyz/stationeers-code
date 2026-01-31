@@ -1,0 +1,60 @@
+alias old_1_hash r0
+alias old_2_hash r1
+alias old_3_hash r2
+alias count r3
+alias input_1_hash r4
+alias input_2_hash r5
+alias input_3_hash r6
+alias skip r7
+alias sorter_1 d0
+alias sorter_2 d1
+move old_1_hash 0
+move old_2_hash 0
+move old_3_hash 0
+move count 0
+define quantity 50
+s sorter_1 Mode 1
+clr sorter_1
+sll r10 50 8
+sll r10 r10 8
+or r10 r10 SorterInstruction.FilterQuantityCompare
+put sorter_1 0 r10
+main:
+add count count 1
+lbn input_1_hash -851746783 HASH("input_1_hash") Setting Maximum
+lbn input_2_hash -851746783 HASH("input_2_hash") Setting Maximum
+lbn input_3_hash -851746783 HASH("input_3_hash") Setting Maximum
+move skip 1
+sne r15 input_1_hash old_1_hash
+beqz r15 if0exit
+move skip 0
+if0exit:
+sne r15 input_2_hash old_2_hash
+beqz r15 if1exit
+move skip 0
+if1exit:
+sne r15 input_3_hash old_3_hash
+beqz r15 if2exit
+move skip 0
+if2exit:
+s db Setting count
+seq r15 skip 1
+beqz r15 if3exit
+j main
+if3exit:
+move count 0
+move old_1_hash input_1_hash
+move old_2_hash input_2_hash
+move old_3_hash input_3_hash
+s sorter_2 Mode 1
+clr sorter_2
+sll r10 input_1_hash 8
+or r10 r10 SorterInstruction.FilterPrefabHashEquals
+put sorter_2 0 r10
+sll r10 input_2_hash 8
+or r10 r10 SorterInstruction.FilterPrefabHashEquals
+put sorter_2 1 r10
+sll r10 input_3_hash 8
+or r10 r10 SorterInstruction.FilterPrefabHashEquals
+put sorter_2 2 r10
+j main

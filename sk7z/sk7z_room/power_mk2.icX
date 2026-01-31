@@ -1,0 +1,141 @@
+use loop
+use commnet
+init:
+var old_charge = 0
+var diff_avg = 0
+var power_gen_avg = 0
+var power_use_avg = 0
+var power_gen = 0
+var power_use = 0
+var power_charge
+var count = 0
+var temp = 0
+var diff = 0
+const ALPHA = 0.9995
+
+
+check()
+old_charge = power_charge
+yield
+check()
+diff = power_charge - old_charge
+diff_avg = diff
+power_gen = power_use + diff
+power_use_avg = power_use
+power_gen_avg = power_gen
+yield
+
+
+main:
+
+
+    #var power_gen = d(1036015121,"Cable Analyzer_gen").PowerPotential(Sum)
+    check()
+    var battery_maximum = d(-1388288459).Maximum(Sum)
+    temp = d(264413729,"Batch_Reader_Wind_Battery_MAX").Setting(Sum)
+    battery_maximum = battery_maximum + temp
+
+    var battery_percent = power_charge/battery_maximum *100
+
+    #5000 - 6000
+    #=-1000
+    #1000W消費
+    diff = (power_charge - old_charge)
+    #消費量とバッテリー残量から
+    
+    temp = power_use + diff - power_gen
+    temp = abs(temp)
+    if temp < 5000
+        power_gen = power_use + diff
+    end
+
+     
+
+    diff_avg = ALPHA * diff_avg + (1 - ALPHA) * diff
+    var time = 0
+    if diff_avg < 0
+        ##バッテリーが枯渇するまでの残り時間
+        time = power_charge / diff_avg  * -1
+    else 
+        ##充電完了までの残り時間をdiff_avgとpower_maximumから計算する
+        time = ((battery_maximum - power_charge) / (diff_avg))
+    end
+    
+    if time < 60
+        d(-815193061,"battery_time").Mode = 7
+    else
+        time = time / 60
+        if time < 1440
+            d(-815193061,"battery_time").Mode = 8
+        else
+            time = time / 1440
+            d(-815193061,"battery_time").Mode = 9
+        end
+    end
+    if diff_avg > 0
+        time = 0 - time
+    end
+    d(-815193061,"battery_time").Setting = time
+
+
+    diff_avg = ALPHA * diff_avg + (1 - ALPHA) * diff
+    power_gen_avg = ALPHA * power_gen_avg + (1 - ALPHA) * power_gen
+    power_use_avg = ALPHA * power_use_avg + (1 - ALPHA) * power_use
+    
+
+    
+    ##Memory
+
+    ##PowerGen
+    d(-851746783,"power_gen").Setting = power_gen
+
+    ##PowerUse
+    d(-851746783,"power_use").Setting = power_use
+
+    ##Other
+    d(-851746783,"battery_per").Setting = battery_percent
+    d(-851746783,"diff").Setting = diff
+    d(-851746783,"diff_avg").Setting = diff_avg
+    d(-851746783,"battery_charge").Setting = power_charge
+    d(-851746783,"battery_max").Setting = battery_maximum
+
+    ##LED
+
+    ##PowerGen
+    d(-815193061,"power_gen").Setting = power_gen
+    d(-815193061,"power_gen").Mode = 2
+    d(-815193061,"power_gen_avg").Setting = power_gen_avg
+    d(-815193061,"power_gen_avg").Mode = 2
+
+    ##PowerUse
+    d(-815193061,"power_use").Setting = power_use
+    d(-815193061,"power_use").Mode = 2
+    d(-815193061,"power_use_avg").Setting = power_use_avg
+    d(-815193061,"power_use_avg").Mode = 2
+    temp = power_charge/battery_maximum
+    ##Other
+    d(-815193061,"battery_per").Setting = temp
+    d(-815193061,"battery_per").Mode = 1
+    d(-815193061,"diff").Setting = diff
+    d(-815193061,"diff_avg").Setting = diff_avg
+
+    temp = d(1997212478,"Weather_Station").Mode(Maximum)
+    if temp == 2
+     j init
+    end
+    
+
+
+    old_charge = power_charge
+
+    yield
+
+    j main
+ 
+
+function check
+    power_use = d(1036015121,"Cable_Analyzer_use").PowerActual(Sum)
+    power_charge = d(-1388288459).Charge(Sum)
+    temp = d(264413729,"Batch_Reader_Wind_Battery_Charge").Setting(Sum)
+    power_charge = power_charge + temp
+end

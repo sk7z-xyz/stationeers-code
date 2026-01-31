@@ -1,0 +1,99 @@
+# =========================
+# Suit Helmet Pressure / Temp Control (ICX)
+# =========================
+
+# ---- Constants ----
+const MIN_PRESSURE = 55
+const MAX_PRESSURE = 125
+const MIN_TEMP = 280
+const MAX_TEMP = 312
+
+# ---- Devices ----
+alias Helmet   d0
+alias Backpack d1
+
+
+# ---- Variables ----
+var helmetOpen = 0
+var externalPressure = 0
+var externalTemp = 0
+var pos_old = 0
+var count = 0
+
+# ---- Initial Settings ----
+db.PressureSetting = 50
+db.TemperatureSetting = 294
+
+# =========================
+main:
+
+    # ---- Read State ----
+    helmetOpen = Helmet.Open
+    externalPressure = db.PressureExternal
+    externalTemp = db.TemperatureExternal
+
+    # ---- Override Check (filter slot 4 or 7) ----
+
+
+    # =========================
+    # Helmet OPEN
+    # =========================
+    if helmetOpen == 1
+        if externalPressure < MIN_PRESSURE
+            Helmet.Open = 0
+        end
+        if externalPressure > MAX_PRESSURE
+            Helmet.Open = 0
+        end
+        if externalTemp < MIN_TEMP
+            Helmet.Open = 0
+        end
+        if externalTemp > MAX_TEMP
+            Helmet.Open = 0
+        end
+
+        db.On = 0
+        db.Filtration = 0
+        db.AirRelease = 0
+
+    end
+
+    # =========================
+    # Helmet CLOSED
+    # =========================
+    if helmetOpen == 0
+        if externalPressure >= MIN_PRESSURE
+            if externalPressure <= MAX_PRESSURE
+                if externalTemp >= MIN_TEMP
+                    if externalTemp <= MAX_TEMP
+                        Helmet.Open = 1
+                    end
+                end
+            end
+        end
+
+        db.On = 1
+        db.Filtration = 1
+        db.AirRelease = 1
+
+    end
+    var sound = db.Setting
+    db.SoundAlert = sound
+    db.Volume = 50
+
+    var pos = db.Orientation
+    floor pos pos
+    if pos == pos_old
+        if count > 300
+            Helmet.On = 0
+        end
+        count = count + 1
+    else
+        count = 0
+        Helmet.On = 1
+    end
+    
+    pos_old = pos
+    sleep 1
+    j main
+end

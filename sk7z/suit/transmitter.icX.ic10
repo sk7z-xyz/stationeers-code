@@ -1,0 +1,5 @@
+main:
+sbn -693235651 HASH("Logic_Transmitter") Setting 334
+sleep 1
+j main
+j 0

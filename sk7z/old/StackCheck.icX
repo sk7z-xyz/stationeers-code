@@ -1,0 +1,9 @@
+var sorter d0
+const stack_quantity = 50
+
+main:
+    sorter.Mode = 0
+    sorter.ClearMemory = 1
+
+
+    

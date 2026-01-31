@@ -1,0 +1,113 @@
+const MAX = 45
+var current = 2
+var quantity
+var seeding = 0
+var occupied = 0
+var target_pos = 0
+var pos = 0
+
+d(85133079,"LArRE_Dock_Hydroponics").Setting = -1
+move()
+d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting = 0
+move_seed()
+main:
+	
+	first:
+
+	if current > MAX
+		d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting = 0
+		store()
+		move_seed()
+		current = 2
+	end
+	target_pos = current -3
+	d(85133079,"LArRE_Dock_Hydroponics").Setting = target_pos
+	yield
+	d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting = current
+	move_seed()
+	seeding = d(85133079,"LArRE_Dock_Hydroponics_Seed",255).Seeding(Maximum)	
+	if seeding < 1
+		#成長前の場合は次にスキップ
+		current = current + 1
+		j first
+	end
+	#採取する
+	d(85133079,"LArRE_Dock_Hydroponics_Seed").Activate = 1
+	yield
+	 quantity = d(85133079,"LArRE_Dock_Hydroponics_Seed",255).Quantity(Maximum)
+	#作物が空だったら即座に植え直す
+	if quantity == 0
+		d(85133079,"LArRE_Dock_Hydroponics_Seed").Activate = 1
+		j first
+	end
+	#次のレールに一時退避
+	target_pos = current + 2
+	d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting = target_pos
+	move_seed()
+	#本体に戻って収穫
+	d(85133079,"LArRE_Dock_Hydroponics").Setting = current
+	move()
+	collect()
+	##aaaa
+	quantity = d(85133079,"LArRE_Dock_Hydroponics",1).Quantity(Maximum)
+	if quantity > 1
+		store()
+	end
+	target_pos = current - 2
+	#手前に退避
+	d(85133079,"LArRE_Dock_Hydroponics").Setting = target_pos
+	move()
+	#種を戻す
+	d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting = current
+	move_seed()
+	d(85133079,"LArRE_Dock_Hydroponics_Seed").Activate = 1
+	yield
+	#次の処理にすすむ
+	current = current + 1
+	
+	yield
+	j main
+	
+		
+function move_seed
+	yield
+	target_pos = d(85133079,"LArRE_Dock_Hydroponics_Seed").Setting(Maximum)
+    pos = d(85133079,"LArRE_Dock_Hydroponics_Seed").PositionX(Maximum)
+	if target_pos != pos
+		j move_seed
+	end
+end
+function move
+	yield
+    target_pos = d(85133079,"LArRE_Dock_Hydroponics").Setting(Maximum)
+    pos = d(85133079,"LArRE_Dock_Hydroponics").PositionX(Maximum)
+	if target_pos != pos
+		j move
+	end
+end
+function collect
+	yield
+	d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+	yield
+	quantity = d(85133079,"LArRE_Dock_Hydroponics",255).Quantity(Maximum)
+	if quantity > 0
+		j collect
+	end
+end
+
+function store
+	yield
+	d(85133079,"LArRE_Dock_Hydroponics").Setting = -2
+	target_pos = d(85133079,"LArRE_Dock_Hydroponics").Setting(Maximum)
+    pos = d(85133079,"LArRE_Dock_Hydroponics").PositionX(Maximum)
+	if target_pos != pos
+		j store
+	end
+	d(85133079,"LArRE_Dock_Hydroponics").Activate = 1
+	quantity = d(85133079,"LArRE_Dock_Hydroponics",0).Quantity(Maximum)
+	db.Setting = quantity
+	if quantity > 0
+		j store
+	end
+	
+end

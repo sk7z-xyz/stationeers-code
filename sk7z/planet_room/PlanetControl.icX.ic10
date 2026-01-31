@@ -1,0 +1,64 @@
+alias count r0
+alias current r1
+alias state r2
+alias idle r3
+alias save_seed r4
+alias target r5
+alias occupied r6
+alias mature r7
+move count 0
+define MAX 30
+move current 2
+move state 0
+move idle 0
+move save_seed 1
+move target 0
+main:
+seqz r15 state
+beqz r15 if0exit
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting current
+move state 1
+j exit
+seq r14 state 1
+beqz r14 if1exit
+lbn idle 85133079 HASH("LArRE_Dock_Hydroponics") Idle Maximum
+seq r13 idle 1
+beqz r13 if2exit
+move state 2
+s db Setting state
+if2exit:
+if1exit:
+seq r14 state 2
+beqz r14 if3exit
+lbns occupied 85133079 HASH("LArRE_Dock_Hydroponics") 255 Occupied Maximum
+seqz r13 occupied
+beqz r13 if4exit
+move state 30
+j exit
+if4exit:
+lbns mature 85133079 HASH("LArRE_Dock_Hydroponics") 255 Mature Maximum
+seq r13 mature 1
+beqz r13 if5else
+move state 3
+j if5exit
+if5else:
+move state 0
+add current current 1
+if5exit:
+if3exit:
+exit:
+yield
+j main
+if0exit:
+j 0
+move:
+lbn idle 85133079 HASH("LArRE_Dock_Hydroponics") Idle Maximum
+seq r14 idle 1
+beqz r14 if6else
+move state 2
+j if6exit
+if6else:
+yield
+goto move
+if6exit:
+j ra

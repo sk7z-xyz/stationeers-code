@@ -1,0 +1,78 @@
+use loop
+use commnet
+clr db
+stack HASH("1")
+stack HASH("2")
+stack HASH("3")
+stack HASH("4")
+stack HASH("5")
+stack HASH("6")
+stack HASH("7")
+stack HASH("8")
+stack HASH("9")
+stack HASH("10")
+stack HASH("11")
+stack HASH("12")
+stack HASH("13")
+stack HASH("14")
+stack HASH("15")
+stack HASH("16")
+stack HASH("17")
+stack HASH("18")
+stack HASH("19")
+stack HASH("20")
+stack HASH("21")
+stack HASH("22")
+stack HASH("23")
+stack HASH("24")
+stack HASH("25")
+stack HASH("26")
+stack HASH("27")
+stack HASH("28")
+stack HASH("29")
+stack HASH("30")
+stack HASH("31")
+stack 0
+
+
+main:
+    var rate = 0
+    var max_rate = 0
+    var max_index = 0
+    var index = 1
+    var hash = 0
+   
+    foreach hash
+        lbn rate -1388288459 hash Ratio Average
+
+        if rate > max_rate
+            max_rate = rate
+            max_index = index
+        end
+        index = index + 1
+    end
+    index = 1
+    foreach hash
+        if index == max_index
+            var temp = 0
+            temp = index + max_rate
+            db.Setting = temp
+            sbn -1423212473 hash On 1
+        end
+        index = index + 1
+    end
+    index = 1
+
+    foreach hash
+        if index != max_index
+            sbn -1423212473 hash On 0
+        end
+        index = index + 1
+        
+    end
+
+
+    sleep 1
+
+    j main
+end 

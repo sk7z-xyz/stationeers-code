@@ -1,0 +1,30 @@
+main:
+lbn r0 -1713470563 HASH("0") Activate Maximum
+sge r15 r0 1
+beqz r15 if0exit
+sbn -827912235 HASH("Elevator_Level") ElevatorLevel 0
+if0exit:
+lbn r0 -1713470563 HASH("4") Activate Maximum
+sge r15 r0 1
+beqz r15 if1exit
+sbn -827912235 HASH("Elevator_Level") ElevatorLevel 4
+if1exit:
+lbn r0 -1713470563 HASH("8") Activate Maximum
+sge r15 r0 1
+beqz r15 if2exit
+sbn -827912235 HASH("Elevator_Level") ElevatorLevel 8
+if2exit:
+s db Setting r0
+lbn r0 -1713470563 HASH("10") Activate Maximum
+sge r15 r0 1
+beqz r15 if3exit
+sbn -827912235 HASH("Elevator_Level") ElevatorLevel 10
+if3exit:
+lbn r0 -1713470563 HASH("12") Activate Maximum
+sge r15 r0 1
+beqz r15 if4exit
+sbn -827912235 HASH("Elevator_Level") ElevatorLevel 12
+if4exit:
+yield
+j main
+j 0

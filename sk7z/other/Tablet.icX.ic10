@@ -1,0 +1,18 @@
+move r0 0
+move r1 0
+move r2 0
+main:
+add r0 r0 1
+l r2 db On
+seqz r15 r1
+beqz r15 if0exit
+move r0 0
+if0exit:
+move r1 r2
+seq r15 r0 60
+beqz r15 if1exit
+s db On 0
+if1exit:
+sleep 1
+j main
+j 0

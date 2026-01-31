@@ -1,0 +1,53 @@
+alias wait_count r0
+alias control_count r1
+alias loop_sound_count r2
+alias pressure r3
+alias control_level r4
+move wait_count 0
+move control_count 0
+move loop_sound_count 0
+define warning_kPa 50000
+define danger_kPa 53000
+define safety_control_start_kPa 55000
+define loop_sound_restart 5
+define next_auto_contorl_wait 10
+main:
+sbn -828056979 HASH("Furnace_Spaker") On 1
+lbn pressure 545937711 HASH("Advanced_Furnace") Pressure Maximum
+sge r15 pressure safety_control_start_kPa
+beqz r15 if0else
+sbn -828056979 HASH("Furnace_Spaker") Mode 11
+sbn 545937711 HASH("Advanced_Furnace") SettingInput 0
+add control_count control_count 1
+mul control_level control_count 10
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput control_level
+j if0exit
+if0else:
+sgtz r14 control_count
+beqz r14 if1exit
+move control_count 0
+sbn 545937711 HASH("Advanced_Furnace") SettingOutput 0
+if1exit:
+add loop_sound_count loop_sound_count 1
+sge r14 pressure danger_kPa
+beqz r14 if2else
+slt r13 loop_sound_count loop_sound_restart
+beqz r13 if3else
+sbn -828056979 HASH("Furnace_Spaker") Mode 15
+j if3exit
+if3else:
+sbn -828056979 HASH("Furnace_Spaker") On 0
+move loop_sound_count 0
+if3exit:
+j if2exit
+if2else:
+slt r13 loop_sound_count loop_sound_restart
+beqz r13 if4else
+sbn -828056979 HASH("Furnace_Spaker") Mode 16
+j if4exit
+if4else:
+sbn -828056979 HASH("Furnace_Spaker") On 0
+move loop_sound_count 0
+if4exit:
+if2exit:
+if0exit:

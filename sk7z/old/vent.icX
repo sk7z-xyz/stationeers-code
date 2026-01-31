@@ -1,0 +1,50 @@
+use loop
+
+alias ventInA d0
+alias ventInB d1
+alias ventInC d2
+
+alias ventOutA d3
+alias ventOutB d4
+alias ventOutC d5
+
+
+var ventInAOn = 0
+var ventInAMode = 0
+var ventInAOpen = 0
+
+var ventOutAOn = 0
+var ventOutAMode = 0
+var ventOutAOpen = 0
+
+
+main:
+    ventInAOn = ventInA.On
+    ventInAMode = ventInA.Mode
+    ventInAOpen = ventInA.Open
+
+    ventInB.On = ventInAOn
+    ventInB.Mode = ventInAMode
+    ventInB.Open = ventInAOpen
+    
+    ventInC.On = ventInAOn
+    ventInC.Mode = ventInAMode
+    ventInC.Open = ventInAOpen
+
+    ventOutAOn = ventOutA.On
+    ventOutAMode = ventOutA.Mode
+    ventOutAOpen = ventOutA.Open
+
+    ventOutB.On = ventOutAOn
+    ventOutB.Mode = ventOutAMode
+    ventOutB.Open = ventOutAOpen
+    
+    ventOutC.On = ventOutAOn
+    ventOutC.Mode = ventOutAMode
+    ventOutC.Open = ventOutAOpen
+
+
+
+    yield
+
+    j main

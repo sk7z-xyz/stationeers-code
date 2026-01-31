@@ -1,0 +1,104 @@
+move r0 2
+move r2 0
+move r3 0
+move r4 0
+move r5 0
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting -1
+jal move
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting 0
+jal move_seed
+main:
+first:
+sgt r15 r0 45
+beqz r15 if0exit
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting 0
+jal store
+jal move_seed
+move r0 2
+if0exit:
+sub r4 r0 3
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting r4
+yield
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting r0
+jal move_seed
+lbns r2 85133079 HASH("LArRE_Dock_Hydroponics_Seed") 255 Seeding Maximum
+slt r15 r2 1
+beqz r15 if1exit
+add r0 r0 1
+j first
+if1exit:
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Activate 1
+yield
+lbns r1 85133079 HASH("LArRE_Dock_Hydroponics_Seed") 255 Quantity Maximum
+seqz r15 r1
+beqz r15 if2exit
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Activate 1
+j first
+if2exit:
+add r4 r0 2
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting r4
+jal move_seed
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting r0
+jal move
+jal collect
+lbns r1 85133079 HASH("LArRE_Dock_Hydroponics") 1 Quantity Maximum
+sgt r15 r1 1
+beqz r15 if3exit
+jal store
+if3exit:
+sub r4 r0 2
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting r4
+jal move
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting r0
+jal move_seed
+sbn 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Activate 1
+yield
+add r0 r0 1
+yield
+j main
+jr 51
+move_seed:
+yield
+lbn r4 85133079 HASH("LArRE_Dock_Hydroponics_Seed") Setting Maximum
+lbn r5 85133079 HASH("LArRE_Dock_Hydroponics_Seed") PositionX Maximum
+sne r15 r4 r5
+beqz r15 if4exit
+j move_seed
+if4exit:
+j ra
+move:
+yield
+lbn r4 85133079 HASH("LArRE_Dock_Hydroponics") Setting Maximum
+lbn r5 85133079 HASH("LArRE_Dock_Hydroponics") PositionX Maximum
+sne r15 r4 r5
+beqz r15 if5exit
+j move
+if5exit:
+j ra
+collect:
+yield
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Activate 1
+yield
+lbns r1 85133079 HASH("LArRE_Dock_Hydroponics") 255 Quantity Maximum
+sgtz r15 r1
+beqz r15 if6exit
+j collect
+if6exit:
+j ra
+store:
+yield
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Setting -2
+lbn r4 85133079 HASH("LArRE_Dock_Hydroponics") Setting Maximum
+lbn r5 85133079 HASH("LArRE_Dock_Hydroponics") PositionX Maximum
+sne r15 r4 r5
+beqz r15 if7exit
+j store
+if7exit:
+sbn 85133079 HASH("LArRE_Dock_Hydroponics") Activate 1
+lbns r1 85133079 HASH("LArRE_Dock_Hydroponics") 0 Quantity Maximum
+s db Setting r1
+sgtz r15 r1
+beqz r15 if8exit
+j store
+if8exit:
+j ra

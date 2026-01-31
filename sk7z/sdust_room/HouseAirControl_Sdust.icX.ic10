@@ -1,0 +1,43 @@
+alias temperature_control r0
+alias old_target_temperature r1
+alias motion_sensor_active_count r2
+alias count r3
+alias pressure r4
+alias temperature r5
+alias rateO2 r6
+alias rateN r7
+move temperature_control 0
+move old_target_temperature 0
+move motion_sensor_active_count 0
+move count 0
+main:
+lbn pressure -1252983604 HASH("Room_Gas_Sensor") Pressure Maximum
+lbn temperature -1252983604 HASH("Room_Gas_Sensor") Temperature Maximum
+lbn rateO2 -1252983604 HASH("Room_Gas_Sensor") RatioOxygen Maximum
+lbn rateN -1252983604 HASH("Room_Gas_Sensor") RatioNitrogen Maximum
+s db Setting rateN
+sub temperature temperature 273.15
+slt r15 pressure 70
+beqz r15 if0else
+slt r14 rateO2 0.3
+beqz r14 if1else
+sbn -1129453144 HASH("ActiveVentInO2") On 1
+j if1exit
+if1else:
+sbn -1129453144 HASH("ActiveVentInO2") On 0
+if1exit:
+slt r14 rateN 0.7
+beqz r14 if2else
+sbn -1129453144 HASH("ActiveVentInN2") On 1
+j if2exit
+if2else:
+sbn -1129453144 HASH("ActiveVentInN2") On 0
+if2exit:
+j if0exit
+if0else:
+sbn -1129453144 HASH("ActiveVentInO2") On 0
+sbn -1129453144 HASH("ActiveVentInN2") On 0
+if0exit:
+sleep 1
+j main
+j 0
